@@ -1,0 +1,25 @@
+services:
+  wizarr:
+    image: ghcr.io/wizarrrr/wizarr:v2025.12.0
+    container_name: wizarr
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - t3_proxy
+    ports:
+      - 5690:5690
+    volumes:
+      - ../app-data/wizarr/database:/data/database
+      - ../app-data/wizarr/wizard_steps:/data/wizard_steps
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - DISABLE_BUILTIN_AUTH=True
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.wizarr-rtr.rule=Host(`wizarr.${DOMAIN}`)"
+      - "traefik.http.routers.wizarr-rtr.entrypoints=https"
+      - "traefik.http.routers.wizarr-rtr.tls=true"
+      - "traefik.http.routers.wizarr-rtr.tls.certresolver=dns-route53"

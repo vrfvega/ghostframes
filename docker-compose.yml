@@ -1,0 +1,21 @@
+networks:
+  t3_proxy:
+    name: t3_proxy
+    driver: bridge
+
+include:
+  # --- Core Infrastructure ---
+  - ./compose/traefik.yml
+
+  # --- Public Services ---
+  - ./compose/overseerr.yml
+  - ./compose/wizarr.yml
+
+  # --- Private Services (VPN Required) ---
+  - ./compose/prowlarr.yml
+  - ./compose/radarr.yml
+  - ./compose/rdtclient.yml
+  - ./compose/sonarr.yml
+  - ./compose/byparr.yml
+  - ./compose/sftpgo.yml
+  - ./compose/uptime-kuma.yml

@@ -1,0 +1,17 @@
+services:
+  byparr:
+    image: ghcr.io/thephaseless/byparr:b652f3caa15d2c52396f691f3fbec77ff5237609-amd64
+    container_name: byparr
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - t3_proxy
+    shm_size: 2gb
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ../app-data/byparr/screenshots:/app/screenshots
+    ports:
+      - 8191:8191

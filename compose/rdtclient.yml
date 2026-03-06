@@ -1,0 +1,24 @@
+services:
+  rdtclient:
+    image: rogerfar/rdtclient:2.0.119
+    container_name: rdtclient
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - t3_proxy
+    ports:
+      - 6500:6500
+    volumes:
+      - ../app-data/rdtclient/db:/data/db
+      - ../downloads:/data/downloads
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.rdtclient-rtr.rule=Host(`rdtclient.${DOMAIN}`)"
+      - "traefik.http.routers.rdtclient-rtr.entrypoints=https"
+      - "traefik.http.routers.rdtclient-rtr.tls=true"
+      - "traefik.http.routers.rdtclient-rtr.tls.certresolver=dns-route53"
