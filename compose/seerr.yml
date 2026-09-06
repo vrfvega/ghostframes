@@ -15,9 +15,3 @@ services:
       - PGID=${PGID}
     volumes:
       - ../app-data/overseerr/config:/app/config
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.overseerr-rtr.rule=Host(`overseerr.${DOMAIN}`) || Host(`seerr.${DOMAIN}`)"
-      - "traefik.http.routers.overseerr-rtr.entrypoints=public-https"
-      - "traefik.http.routers.overseerr-rtr.tls=true"
-      - "traefik.http.routers.overseerr-rtr.tls.certresolver=dns-route53"

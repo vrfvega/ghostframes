@@ -14,10 +14,3 @@ services:
       - PGID=${PGID}
     volumes:
       - ../app-data/uptime-kuma/config:/app/data
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.uptime-kuma-rtr.rule=Host(`uptime.${DOMAIN}`)"
-      - "traefik.http.routers.uptime-kuma-rtr.entrypoints=public-https,tailscale-https"
-      - "traefik.http.routers.uptime-kuma-rtr.middlewares=internal-only@docker"
-      - "traefik.http.routers.uptime-kuma-rtr.tls=true"
-      - "traefik.http.routers.uptime-kuma-rtr.tls.certresolver=dns-route53"

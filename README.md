@@ -75,7 +75,7 @@ Uptime Kuma monitors the public Plex and Seerr endpoints. Internal media automat
 
 ### Infrastructure
 
-- **Traefik** terminates TLS, obtains Route 53 certificates, and routes service domains.
+- **Caddy** terminates TLS, obtains a wildcard certificate through Route 53 DNS-01, and routes service domains from the static `caddy/Caddyfile`.
 - **PostgreSQL** stores Zilean data.
 - **Uptime Kuma** monitors client-facing availability.
 
@@ -86,12 +86,12 @@ Public user services:
 - `https://plex.${DOMAIN}`
 - `https://seerr.${DOMAIN}` and the legacy `https://overseerr.${DOMAIN}` alias
 
-Administrative services use the `internal-only` Traefik middleware, which permits the local LAN and Tailscale address ranges. Decypharr is available at:
+Administrative services are restricted by Caddy to the local LAN and Tailscale address ranges. Decypharr is available at:
 
 - `https://decypharr.${DOMAIN}`
 - `http://${LAN_IP}:8282` as a direct LAN fallback
 
-Do not expose Arr applications, Prowlarr, Decypharr, Traefik's dashboard, or Uptime Kuma directly to the public internet.
+Do not expose Arr applications, Prowlarr, Decypharr, Wizarr administration, or Uptime Kuma directly to the public internet. Caddy has no public administration endpoint and does not mount the Docker socket.
 
 ## Playback
 
@@ -126,6 +126,16 @@ Inspect service state and logs:
 docker compose ps
 docker compose logs --since 10m decypharr sonarr radarr plex
 ```
+
+Validate Caddy after changing `caddy/Caddyfile`, then reload the proxy without restarting other services:
+
+```bash
+docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+docker compose logs --since 10m caddy
+```
+
+Caddy stores certificates and runtime state under `app-data/caddy/`. Its custom image is built from `caddy/Dockerfile` with the `github.com/caddy-dns/route53` module and uses the AWS credentials from `.env` for DNS-01 challenges.
 
 Preview or manually apply TRaSH profile updates:
 

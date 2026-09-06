@@ -1,0 +1,78 @@
+{
+	email {$EMAIL_ADDRESS}
+	acme_dns route53
+}
+
+*.{$DOMAIN} {
+	@plex host plex.{$DOMAIN}
+	handle @plex {
+		reverse_proxy plex:32400 {
+			flush_interval -1
+		}
+	}
+
+	@seerr host seerr.{$DOMAIN} overseerr.{$DOMAIN}
+	handle @seerr {
+		reverse_proxy seerr:5055
+	}
+
+	@wizarr_invite host w.{$DOMAIN}
+	handle @wizarr_invite {
+		@invite path \
+ /j/* \
+ /join \
+ /invitation/process \
+ /wizard/pre-wizard* \
+ /wizard/post-wizard* \
+ /wizard/ \
+ /wizard/complete \
+ /wizard/combo/* \
+ /wizard/bundle/* \
+ /static/* \
+ /favicon.ico \
+ /cinema-posters \
+ /image-proxy
+
+		handle @invite {
+			reverse_proxy wizarr:5690
+		}
+
+		respond 404
+	}
+
+	@internal host \
+ decypharr.{$DOMAIN} \
+ prowlarr.{$DOMAIN} \
+ radarr.{$DOMAIN} \
+ sonarr.{$DOMAIN} \
+ uptime.{$DOMAIN} \
+ wizarr.{$DOMAIN} \
+ wizarr-admin.{$DOMAIN}
+
+	handle @internal {
+		@external not remote_ip 100.64.0.0/10 192.168.1.0/24 172.18.0.1/32
+		respond @external 403
+
+		@decypharr host decypharr.{$DOMAIN}
+		reverse_proxy @decypharr decypharr:8282
+
+		@prowlarr host prowlarr.{$DOMAIN}
+		reverse_proxy @prowlarr prowlarr:9696
+
+		@radarr host radarr.{$DOMAIN}
+		reverse_proxy @radarr radarr:7878
+
+		@sonarr host sonarr.{$DOMAIN}
+		reverse_proxy @sonarr sonarr:8989
+
+		@uptime host uptime.{$DOMAIN}
+		reverse_proxy @uptime uptime-kuma:3001
+
+		@wizarr_admin host wizarr.{$DOMAIN} wizarr-admin.{$DOMAIN}
+		reverse_proxy @wizarr_admin wizarr:5690 {
+			header_up HX-Current-URL https://w.{$DOMAIN}
+		}
+	}
+
+	respond 404
+}

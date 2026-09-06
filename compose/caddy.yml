@@ -1,0 +1,26 @@
+services:
+  caddy:
+    build:
+      context: ../caddy
+      dockerfile: Dockerfile
+    image: ghostframes/caddy-route53:2
+    container_name: caddy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - t3_proxy
+    ports:
+      - "${LAN_IP:-192.168.1.239}:80:80"
+      - "${LAN_IP:-192.168.1.239}:443:443"
+      - "100.68.222.42:443:443"
+    volumes:
+      - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../app-data/caddy/data:/data
+      - ../app-data/caddy/config:/config
+    environment:
+      - DOMAIN=${DOMAIN}
+      - EMAIL_ADDRESS=${EMAIL_ADDRESS}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}

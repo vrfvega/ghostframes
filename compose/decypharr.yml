@@ -17,11 +17,3 @@ services:
       - SYS_ADMIN
     security_opt:
       - apparmor:unconfined
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.decypharr-rtr.rule=Host(`decypharr.${DOMAIN}`)"
-      - "traefik.http.routers.decypharr-rtr.entrypoints=public-https,tailscale-https"
-      - "traefik.http.routers.decypharr-rtr.middlewares=internal-only@docker"
-      - "traefik.http.routers.decypharr-rtr.tls=true"
-      - "traefik.http.routers.decypharr-rtr.tls.certresolver=dns-route53"
-      - "traefik.http.services.decypharr-rtr.loadbalancer.server.port=8282"

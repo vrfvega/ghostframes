@@ -5,7 +5,7 @@ networks:
 
 include:
   # --- Core Infrastructure ---
-  - ./compose/traefik.yml
+  - ./compose/caddy.yml
 
   # --- Public Services ---
   - ./compose/plex.yml
