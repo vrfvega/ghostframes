@@ -8,8 +8,5 @@ services:
     networks:
       - backend
     shm_size: 2gb
-    build:
-      context: .
-      dockerfile: Dockerfile
     volumes:
       - ../app-data/byparr/screenshots:/app/screenshots
