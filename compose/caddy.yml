@@ -32,6 +32,7 @@ services:
       - AWS_SHARED_CREDENTIALS_FILE=/run/secrets/aws_credentials
       - TRUSTED_TAILSCALE_CIDR=${TRUSTED_TAILSCALE_CIDR}
       - TRUSTED_LAN_CIDR=${TRUSTED_LAN_CIDR}
+      - TRUSTED_DOCKER_PROXY_CIDR=${TRUSTED_DOCKER_PROXY_CIDR}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:2019/config/"]
       interval: 30s
