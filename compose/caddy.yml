@@ -33,3 +33,9 @@ services:
       - TRUSTED_TAILSCALE_CIDR=${TRUSTED_TAILSCALE_CIDR}
       - TRUSTED_LAN_CIDR=${TRUSTED_LAN_CIDR}
       - TRUSTED_DOCKER_CIDR=${TRUSTED_DOCKER_CIDR}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s

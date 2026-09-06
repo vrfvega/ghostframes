@@ -16,3 +16,9 @@ services:
       - PGID=${PGID}
     volumes:
       - ../app-data/overseerr/config:/app/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:5055/api/v1/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
