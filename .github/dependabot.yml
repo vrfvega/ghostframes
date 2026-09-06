@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # Base images used to build the Caddy + Route 53 image.
+  - package-ecosystem: docker
+    directory: /caddy
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "deps"
+
+  # Service images. Pins are tag@digest, so Dependabot proposes both.
+  - package-ecosystem: docker-compose
+    directories:
+      - /
+      - /compose
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "deps"
+    groups:
+      arr-stack:
+        patterns:
+          - "lscr.io/linuxserver/*"
