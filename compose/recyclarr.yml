@@ -1,0 +1,22 @@
+services:
+  recyclarr:
+    image: ghcr.io/recyclarr/recyclarr:8
+    container_name: recyclarr
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - t3_proxy
+    volumes:
+      - ../app-data/recyclarr:/config
+      - ../recyclarr.yml:/config/recyclarr.yml:ro
+      - ../app-data/recyclarr/data:/data
+    environment:
+      - TZ=${TZ}
+      - CRON_SCHEDULE=0 4 * * 0
+      - RECYCLARR_CONFIG_DIR=/config
+      - RECYCLARR_DATA_DIR=/data

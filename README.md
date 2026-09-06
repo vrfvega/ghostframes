@@ -1,0 +1,151 @@
+# Ghostframes
+
+Ghostframes is a self-hosted Plex media stack built around debrid-backed streaming. Sonarr and Radarr retain their familiar monitoring, quality, and release-management workflows while Decypharr presents remotely cached media as local files through a FUSE virtual filesystem. Plex combines that streaming library with the existing physical archive.
+
+## Architecture
+
+```text
+                         +-------------------+
+ Plex users ------------>| Plex              |
+                         | physical + stream |
+                         +---------+---------+
+                                   ^
+                                   | library scan
+                                   |
+ Plex requests ----------> Seerr --+--> Sonarr / Radarr
+                                             |
+                                             v
+                                          Prowlarr
+                                  Torrentio / Zilean
+                                     EZTV / Nyaa
+                                             |
+                                             v
+                                         Decypharr
+                                  TorBox / Premiumize
+                                             |
+                                     FUSE VFS + symlinks
+                                             |
+                    /mnt/streaming/TV, Anime, and Movies
+```
+
+The acquisition path is:
+
+1. A user requests a title in Seerr, or an administrator adds it directly to Sonarr or Radarr.
+2. Sonarr or Radarr searches Prowlarr. Torrentio and Zilean have priority `1`; EZTV and Nyaa are fallback indexers at priority `25`.
+3. The selected release is sent to Decypharr through its qBittorrent-compatible API.
+4. Decypharr finds or adds the release on TorBox or Premiumize and exposes it under `/mnt/decypharr`.
+5. Sonarr or Radarr imports a symlink into the appropriate `/mnt/streaming` library.
+6. Plex scans the streaming library and plays through the resolved Decypharr VFS path.
+
+No video data is copied into `/mnt/streaming`; it contains directory structures and symlinks. The legacy library under `/mnt/media` remains a physical archive.
+
+## Storage Layout
+
+| Host path | Purpose | Filesystem |
+| --- | --- | --- |
+| `/mnt/media/TV` | Legacy physical TV archive | exFAT |
+| `/mnt/media/Anime` | Legacy physical anime archive | exFAT |
+| `/mnt/media/Movies` | Legacy physical movie archive | exFAT |
+| `/mnt/streaming/TV` | Sonarr-managed TV symlinks | ext4 |
+| `/mnt/streaming/Anime` | Sonarr-managed anime symlinks | ext4 |
+| `/mnt/streaming/Movies` | Radarr-managed movie symlinks | ext4 |
+| `/mnt/decypharr` | Decypharr FUSE mount | virtual |
+
+The streaming roots must remain on a filesystem that supports symbolic links. Plex has both physical and streaming paths attached to each corresponding library. Automatic trash emptying is disabled so a temporary VFS outage does not remove library entries.
+
+## Services
+
+### Client Facing
+
+- **Plex** serves physical and debrid-backed media.
+- **Seerr** handles requests from Plex users and sends them to Sonarr or Radarr.
+- **Wizarr** supports Plex user invitations and onboarding.
+
+Uptime Kuma monitors the public Plex and Seerr endpoints. Internal media automation services are intentionally excluded from client-facing uptime statistics.
+
+### Media Automation
+
+- **Sonarr** manages TV and anime under `/mnt/streaming/TV` and `/mnt/streaming/Anime`.
+- **Radarr** manages movies under `/mnt/streaming/Movies`.
+- **Prowlarr** provides centralized Cardigann indexers to both Arr applications.
+- **Decypharr** connects the Arr applications to debrid providers and maintains the shared FUSE mount.
+- **Zilean** supplies debrid-oriented search results backed by PostgreSQL.
+- **Byparr** is available for indexers requiring anti-bot handling.
+- **Recyclarr** syncs official TRaSH quality profiles and custom formats to the Arr applications each Sunday.
+
+### Infrastructure
+
+- **Traefik** terminates TLS, obtains Route 53 certificates, and routes service domains.
+- **PostgreSQL** stores Zilean data.
+- **Uptime Kuma** monitors client-facing availability.
+
+## Access
+
+Public user services:
+
+- `https://plex.${DOMAIN}`
+- `https://seerr.${DOMAIN}` and the legacy `https://overseerr.${DOMAIN}` alias
+
+Administrative services use the `internal-only` Traefik middleware, which permits the local LAN and Tailscale address ranges. Decypharr is available at:
+
+- `https://decypharr.${DOMAIN}`
+- `http://${LAN_IP}:8282` as a direct LAN fallback
+
+Do not expose Arr applications, Prowlarr, Decypharr, Traefik's dashboard, or Uptime Kuma directly to the public internet.
+
+## Playback
+
+Plex Direct Play reads the source without re-encoding. Plex can still use the configured Intel GPU when bandwidth limits, codec compatibility, subtitles, or Plex Downloads require transcoding. Selecting Original Quality for a Plex Download normally avoids video conversion; lower download quality can trigger a complete server-side transcode of the remote source.
+
+High-bitrate remuxes depend on sustained debrid and internet throughput. Client-side Automatically Adjust Quality provides the safest fallback. A persistent Decypharr NVMe cache can absorb shorter throughput drops but does not replace sufficient sustained bandwidth.
+
+## Archival
+
+Streaming symlinks are not permanent local copies. To materialize selected media into the physical archive, dereference links while copying:
+
+```bash
+rsync -aL --partial --append-verify --info=progress2 \
+  "/mnt/streaming/TV/Show/Season 01/" \
+  "/mnt/media/TV/Show/Season 01/"
+```
+
+For regular automated archival, use separate archival Sonarr or Radarr instances rooted under `/mnt/media` with a download client that writes complete local files. Keep the normal instances streaming-only.
+
+## Operations
+
+Validate and reconcile the stack:
+
+```bash
+docker compose config --quiet
+docker compose up -d --remove-orphans
+```
+
+Inspect service state and logs:
+
+```bash
+docker compose ps
+docker compose logs --since 10m decypharr sonarr radarr plex
+```
+
+Preview or manually apply TRaSH profile updates:
+
+```bash
+docker compose run --rm recyclarr sync --preview
+docker compose run --rm recyclarr sync
+```
+
+Recyclarr manages `WEB-1080p`, `[Anime] Remux-1080p`, and `Remux + WEB 1080p` in Sonarr. Radarr has `Remux + WEB 2160p` and the optional `Remux + WEB 1080p`. Assign the matching profile to each series or movie in its Arr application. Do not enable Profilarr synchronization against these instances because competing managers can overwrite profile scores.
+
+Configuration and databases live under `app-data/`, while service definitions are split across `compose/`. The root `.env` contains deployment-specific values and secrets and must not be committed or shared.
+
+Before editing an Arr SQLite database directly, create a consistent backup and stop the corresponding service. Never use the Arr root-folder move operation for a path-only migration because it physically relocates media.
+
+## Recovery Data
+
+Application data from retired RDT Client and SFTPGo deployments is intentionally retained under `app-data/` for rollback. Neither service is part of the active Compose stack.
+
+## Future Improvements
+
+### Retire Physical Media Storage
+
+Migrate the HDD contents to encrypted S3-compatible object storage and retire the physical drive. Because this archive would be used only for disaster recovery rather than continuous Plex access, a cold-storage tier such as Amazon S3 Glacier may be more economical than always-hot storage.

@@ -1,25 +1,23 @@
 services:
-  overseerr:
-    image: lscr.io/linuxserver/overseerr:v1.34.0-ls153
-    container_name: overseerr
+  seerr:
+    image: ghcr.io/seerr-team/seerr
+    init: true
+    container_name: seerr
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     networks:
       - t3_proxy
-    ports:
-      - 5055:5055
     environment:
       - LOG_LEVEL=debug
       - TZ=${TZ}
       - PUID=${PUID}
       - PGID=${PGID}
     volumes:
-      - ../app-data/overseerr/config:/config
+      - ../app-data/overseerr/config:/app/config
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.overseerr-rtr.rule=Host(`overseerr.${DOMAIN}`)"
-      - "traefik.http.routers.overseerr-rtr.entrypoints=https"
+      - "traefik.http.routers.overseerr-rtr.rule=Host(`overseerr.${DOMAIN}`) || Host(`seerr.${DOMAIN}`)"
+      - "traefik.http.routers.overseerr-rtr.entrypoints=public-https"
       - "traefik.http.routers.overseerr-rtr.tls=true"
       - "traefik.http.routers.overseerr-rtr.tls.certresolver=dns-route53"
-      

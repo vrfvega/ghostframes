@@ -1,14 +1,12 @@
 services:
   wizarr:
-    image: ghcr.io/wizarrrr/wizarr:v2025.12.0
+    image: ghcr.io/wizarrrr/wizarr
     container_name: wizarr
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     networks:
       - t3_proxy
-    ports:
-      - 5690:5690
     volumes:
       - ../app-data/wizarr/database:/data/database
       - ../app-data/wizarr/wizard_steps:/data/wizard_steps
@@ -19,7 +17,16 @@ services:
       - DISABLE_BUILTIN_AUTH=True
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.wizarr-rtr.rule=Host(`wizarr.${DOMAIN}`)"
-      - "traefik.http.routers.wizarr-rtr.entrypoints=https"
-      - "traefik.http.routers.wizarr-rtr.tls=true"
-      - "traefik.http.routers.wizarr-rtr.tls.certresolver=dns-route53"
+      - "traefik.http.routers.wizarr-invite-rtr.rule=Host(`w.${DOMAIN}`) && (PathPrefix(`/j/`) || Path(`/join`) || Path(`/invitation/process`) || PathPrefix(`/wizard/pre-wizard`) || PathPrefix(`/wizard/post-wizard`) || Path(`/wizard/`) || Path(`/wizard/complete`) || PathPrefix(`/wizard/combo/`) || PathPrefix(`/wizard/bundle/`) || PathPrefix(`/static/`) || Path(`/favicon.ico`) || Path(`/cinema-posters`) || Path(`/image-proxy`))"
+      - "traefik.http.routers.wizarr-invite-rtr.entrypoints=public-https"
+      - "traefik.http.routers.wizarr-invite-rtr.priority=100"
+      - "traefik.http.routers.wizarr-invite-rtr.tls=true"
+      - "traefik.http.routers.wizarr-invite-rtr.tls.certresolver=dns-route53"
+      - "traefik.http.routers.wizarr-admin-rtr.rule=Host(`wizarr.${DOMAIN}`) || Host(`wizarr-admin.${DOMAIN}`)"
+      - "traefik.http.routers.wizarr-admin-rtr.entrypoints=public-https,tailscale-https"
+      - "traefik.http.routers.wizarr-admin-rtr.middlewares=internal-only@docker,wizarr-public-url@docker"
+      - "traefik.http.routers.wizarr-admin-rtr.priority=10"
+      - "traefik.http.routers.wizarr-admin-rtr.tls=true"
+      - "traefik.http.routers.wizarr-admin-rtr.tls.certresolver=dns-route53"
+      - "traefik.http.middlewares.wizarr-public-url.headers.customrequestheaders.HX-Current-URL=https://w.${DOMAIN}"
+      - "traefik.http.services.wizarr-svc.loadbalancer.server.port=5690"

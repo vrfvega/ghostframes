@@ -1,14 +1,12 @@
 services:
   uptime-kuma:
-    image: louislam/uptime-kuma:2.0.2
+    image: louislam/uptime-kuma
     container_name: uptime-kuma
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     networks:
       - t3_proxy
-    ports:
-      - 3001:3001
     environment:
       - LOG_LEVEL=debug
       - TZ=${TZ}
@@ -19,7 +17,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.uptime-kuma-rtr.rule=Host(`uptime.${DOMAIN}`)"
-      - "traefik.http.routers.uptime-kuma-rtr.entrypoints=https"
+      - "traefik.http.routers.uptime-kuma-rtr.entrypoints=public-https,tailscale-https"
+      - "traefik.http.routers.uptime-kuma-rtr.middlewares=internal-only@docker"
       - "traefik.http.routers.uptime-kuma-rtr.tls=true"
       - "traefik.http.routers.uptime-kuma-rtr.tls.certresolver=dns-route53"
-      

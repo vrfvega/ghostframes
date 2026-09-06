@@ -1,14 +1,12 @@
 services:  
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:2.3.0.5236-ls133
+    image: lscr.io/linuxserver/prowlarr
     container_name: prowlarr
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     networks:
       - t3_proxy
-    ports:
-      - 9696:9696
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ../app-data/prowlarr/config:/config
@@ -19,7 +17,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.prowlarr-rtr.rule=Host(`prowlarr.${DOMAIN}`)"
-      - "traefik.http.routers.prowlarr-rtr.entrypoints=https"
+      - "traefik.http.routers.prowlarr-rtr.entrypoints=public-https,tailscale-https"
+      - "traefik.http.routers.prowlarr-rtr.middlewares=internal-only@docker"
       - "traefik.http.routers.prowlarr-rtr.tls=true"
       - "traefik.http.routers.prowlarr-rtr.tls.certresolver=dns-route53"
-      

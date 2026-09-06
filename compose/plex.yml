@@ -1,0 +1,38 @@
+services:
+  plex:
+    container_name: plex
+    image: lscr.io/linuxserver/plex
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - t3_proxy
+    ports:
+      - "${LAN_IP:-192.168.1.239}:32400:32400"
+      - "${LAN_IP:-192.168.1.239}:1900:1900/udp"
+      - "${LAN_IP:-192.168.1.239}:5353:5353/udp"
+      - "${LAN_IP:-192.168.1.239}:8324:8324"
+      - "${LAN_IP:-192.168.1.239}:32410:32410/udp"
+      - "${LAN_IP:-192.168.1.239}:32412:32412/udp"
+      - "${LAN_IP:-192.168.1.239}:32413:32413/udp"
+      - "${LAN_IP:-192.168.1.239}:32414:32414/udp"
+      - "${LAN_IP:-192.168.1.239}:32469:32469"
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - VERSION=docker
+    devices:
+      - /dev/dri:/dev/dri
+    volumes:
+      - ../app-data/plex/config:/config
+      - /mnt/media:/data
+      - /mnt:/mnt:rslave
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.plex-rtr.rule=Host(`plex.${DOMAIN}`)"
+      - "traefik.http.routers.plex-rtr.entrypoints=public-https"
+      - "traefik.http.routers.plex-rtr.tls=true"
+      - "traefik.http.routers.plex-rtr.tls.certresolver=dns-route53"
+      - "traefik.http.services.plex-rtr.loadbalancer.server.port=32400"
+      - "traefik.http.services.plex-rtr.loadbalancer.responseforwarding.flushinterval=-1ms"

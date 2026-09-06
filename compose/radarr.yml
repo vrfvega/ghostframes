@@ -1,18 +1,17 @@
 services:
   radarr:
-    image: lscr.io/linuxserver/radarr:6.0.4.10291-ls288
+    image: lscr.io/linuxserver/radarr
     container_name: radarr
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     networks:
       - t3_proxy
-    ports:
-      - 7878:7878
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ../app-data/radarr/config:/config
       - ../downloads:/data/downloads
+      - /mnt:/mnt:rslave
       - ${MOVIES_PATH}:/movies
     environment:
       - TZ=${TZ}
@@ -21,6 +20,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.radarr-rtr.rule=Host(`radarr.${DOMAIN}`)"
-      - "traefik.http.routers.radarr-rtr.entrypoints=https"
+      - "traefik.http.routers.radarr-rtr.entrypoints=public-https,tailscale-https"
+      - "traefik.http.routers.radarr-rtr.middlewares=internal-only@docker"
       - "traefik.http.routers.radarr-rtr.tls=true"
       - "traefik.http.routers.radarr-rtr.tls.certresolver=dns-route53"

@@ -10,15 +10,15 @@ services:
     command:
       - --global.checkNewVersion=true
       - --global.sendAnonymousUsage=true
-      - --entrypoints.http.address=:80
-      - --entrypoints.https.address=:443
-      - --entrypoints.sftp.address=:2022
-      - --entrypoints.http.http.redirections.entrypoint.to=https
-      - --entrypoints.http.http.redirections.entrypoint.scheme=https
-      - --entrypoints.http.http.redirections.entrypoint.permanent=true
+      - --entrypoints.public-http.address=:80
+      - --entrypoints.public-https.address=:443
+      - --entrypoints.tailscale-https.address=:8443
+      - --entrypoints.public-http.http.redirections.entrypoint.to=public-https
+      - --entrypoints.public-http.http.redirections.entrypoint.scheme=https
+      - --entrypoints.public-http.http.redirections.entrypoint.permanent=true
       - --api=true
       - --log=true
-      - --log.level=DEBUG # (Default: error) DEBUG, INFO, WARN, ERROR, FATAL, PANIC
+      - --log.level=INFO
       - --providers.docker=true
       - --providers.docker.endpoint=unix:///var/run/docker.sock
       - --providers.docker.exposedByDefault=false
@@ -29,9 +29,9 @@ services:
       - --certificatesResolvers.dns-route53.acme.dnsChallenge.provider=route53
       - --certificatesResolvers.dns-route53.acme.dnsChallenge.resolvers=1.1.1.1:53,1.0.0.1:53
     ports:
-      - 80:80
-      - 443:443
-      - 2022:2022
+      - "${LAN_IP:-192.168.1.239}:80:80"
+      - "${LAN_IP:-192.168.1.239}:443:443"
+      - "100.68.222.42:443:8443"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ../app-data/traefik/certs/:/var/traefik/certs/
@@ -42,8 +42,10 @@ services:
       - AWS_HOSTED_ZONE_ID=${AWS_HOSTED_ZONE_ID}
     labels:
       - "traefik.enable=true"
+      - "traefik.http.middlewares.internal-only.ipallowlist.sourcerange=100.64.0.0/10,192.168.1.0/24,172.18.0.1/32"
       - "traefik.http.routers.traefik-rtr.rule=Host(`traefik.${DOMAIN}`)"
-      - "traefik.http.routers.traefik-rtr.entrypoints=https"
+      - "traefik.http.routers.traefik-rtr.entrypoints=public-https,tailscale-https"
+      - "traefik.http.routers.traefik-rtr.middlewares=internal-only@docker"
       - "traefik.http.routers.traefik-rtr.tls=true"
       - "traefik.http.routers.traefik-rtr.tls.certresolver=dns-route53"
       - "traefik.http.routers.traefik-rtr.tls.domains[0].main=${DOMAIN}"

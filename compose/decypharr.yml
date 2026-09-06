@@ -1,0 +1,27 @@
+services:
+  decypharr:
+    image: cy01/blackhole@sha256:c39117c526c76c5f298e3124a3a9216b92794aa0a34ec7c42fc75d131978ee94
+    container_name: decypharr
+    restart: unless-stopped
+    networks:
+      - t3_proxy
+    ports:
+      - "${LAN_IP:-192.168.1.239}:8282:8282"
+    volumes:
+      - ../app-data/decypharr:/app
+      - ../downloads:/data/downloads
+      - ${VFS_PATH:-/mnt}:/mnt:rshared
+    devices:
+      - /dev/fuse:/dev/fuse:rwm
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.decypharr-rtr.rule=Host(`decypharr.${DOMAIN}`)"
+      - "traefik.http.routers.decypharr-rtr.entrypoints=public-https,tailscale-https"
+      - "traefik.http.routers.decypharr-rtr.middlewares=internal-only@docker"
+      - "traefik.http.routers.decypharr-rtr.tls=true"
+      - "traefik.http.routers.decypharr-rtr.tls.certresolver=dns-route53"
+      - "traefik.http.services.decypharr-rtr.loadbalancer.server.port=8282"

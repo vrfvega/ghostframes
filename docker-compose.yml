@@ -8,14 +8,17 @@ include:
   - ./compose/traefik.yml
 
   # --- Public Services ---
-  - ./compose/overseerr.yml
+  - ./compose/plex.yml
+  - ./compose/decypharr.yml
+  - ./compose/seerr.yml
   - ./compose/wizarr.yml
 
   # --- Private Services (VPN Required) ---
   - ./compose/prowlarr.yml
   - ./compose/radarr.yml
-  - ./compose/rdtclient.yml
   - ./compose/sonarr.yml
   - ./compose/byparr.yml
-  - ./compose/sftpgo.yml
   - ./compose/uptime-kuma.yml
+  - ./compose/postgres.yml
+  - ./compose/zilean.yml
+  - ./compose/recyclarr.yml

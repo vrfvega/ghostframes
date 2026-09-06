@@ -66,4 +66,8 @@ venv.bak/
 
 # Custom
 downloads/
-app-data/*
+app-data/
+backups/
+reports/
+repomix-output.xml
+seerr-request-*.csv
