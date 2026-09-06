@@ -88,7 +88,7 @@ Public user services:
 - `https://plex.${DOMAIN}`
 - `https://seerr.${DOMAIN}` and the legacy `https://overseerr.${DOMAIN}` alias
 
-Administrative services are restricted by Caddy to the local LAN and Tailscale address ranges. Decypharr is available at:
+Administrative services are restricted by Caddy to the local LAN and Tailscale address ranges, set through `TRUSTED_LAN_CIDR` and `TRUSTED_TAILSCALE_CIDR`. The Docker bridge networks are deliberately not trusted: containers reach each other by service name rather than through Caddy, so trusting a bridge would only give a compromised frontend service unauthenticated access to the Arr administration UIs. Decypharr is available at:
 
 - `https://decypharr.${DOMAIN}`
 - `http://${LAN_IP}:8282` as a direct LAN fallback
