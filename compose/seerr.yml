@@ -10,7 +10,7 @@ services:
       - frontend
       - backend
     environment:
-      - LOG_LEVEL=debug
+      - LOG_LEVEL=info
       - TZ=${TZ}
       - PUID=${PUID}
       - PGID=${PGID}
