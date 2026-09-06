@@ -71,3 +71,6 @@ backups/
 reports/
 repomix-output.xml
 seerr-request-*.csv
+
+# Route 53 credentials for Caddy (mounted as a Docker secret)
+caddy/aws-credentials

@@ -95,6 +95,25 @@ Administrative services are restricted by Caddy to the local LAN and Tailscale a
 
 Do not expose Arr applications, Prowlarr, Decypharr, Wizarr administration, or Uptime Kuma directly to the public internet. Caddy has no public administration endpoint and does not mount the Docker socket.
 
+### Route 53 Credentials
+
+Caddy solves the ACME DNS-01 challenge through Route 53. The keys are not passed as environment variables, where `docker inspect` and the container's own environment would expose them. They live in `caddy/aws-credentials`, which is untracked and mounted read-only as a Docker secret at `/run/secrets/aws_credentials`:
+
+```ini
+[default]
+aws_access_key_id = ...
+aws_secret_access_key = ...
+```
+
+The IAM user backing these keys needs nothing beyond DNS-01. Scope its policy to `route53:GetChange` on `*`, plus `route53:ListResourceRecordSets` and `route53:ChangeResourceRecordSets` on `arn:aws:route53:::hostedzone/${AWS_HOSTED_ZONE_ID}` only. It should have no other permissions and no console access.
+
+Rotate the keys every 90 days, and immediately if the host is rebuilt or the file is ever copied off it:
+
+1. Create a second access key for the IAM user in the AWS console.
+2. Write the new key into `caddy/aws-credentials` (mode `600`).
+3. `docker compose up -d --force-recreate caddy`, then confirm renewal works with `docker compose logs -f caddy`.
+4. Delete the old access key in AWS.
+
 ## Playback
 
 Plex Direct Play reads the source without re-encoding. Plex can still use the configured Intel GPU when bandwidth limits, codec compatibility, subtitles, or Plex Downloads require transcoding. Selecting Original Quality for a Plex Download normally avoids video conversion; lower download quality can trigger a complete server-side transcode of the remote source.

@@ -1,3 +1,7 @@
+secrets:
+  aws_credentials:
+    file: ../caddy/aws-credentials
+
 services:
   caddy:
     build:
@@ -15,6 +19,8 @@ services:
       - "${LAN_IP}:80:80"
       - "${LAN_IP}:443:443"
       - "${TAILSCALE_IP}:443:443"
+    secrets:
+      - aws_credentials
     volumes:
       - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ../app-data/caddy/data:/data
@@ -22,9 +28,8 @@ services:
     environment:
       - DOMAIN=${DOMAIN}
       - EMAIL_ADDRESS=${EMAIL_ADDRESS}
-      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
-      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS_REGION=${AWS_REGION}
+      - AWS_SHARED_CREDENTIALS_FILE=/run/secrets/aws_credentials
       - TRUSTED_TAILSCALE_CIDR=${TRUSTED_TAILSCALE_CIDR}
       - TRUSTED_LAN_CIDR=${TRUSTED_LAN_CIDR}
       - TRUSTED_DOCKER_CIDR=${TRUSTED_DOCKER_CIDR}
