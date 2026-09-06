@@ -13,6 +13,9 @@ services:
       - ../downloads:/data/downloads
       - /mnt:/mnt:rslave
       - ${MOVIES_PATH}:/movies
+    depends_on:
+      decypharr:
+        condition: service_healthy
     environment:
       - TZ=${TZ}
       - PUID=${PUID}

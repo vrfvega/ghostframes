@@ -17,6 +17,9 @@ services:
       - "${LAN_IP:-192.168.1.239}:32413:32413/udp"
       - "${LAN_IP:-192.168.1.239}:32414:32414/udp"
       - "${LAN_IP:-192.168.1.239}:32469:32469"
+    depends_on:
+      decypharr:
+        condition: service_healthy
     environment:
       - TZ=${TZ}
       - PUID=${PUID}

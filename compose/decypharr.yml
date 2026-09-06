@@ -17,3 +17,14 @@ services:
       - SYS_ADMIN
     security_opt:
       - apparmor:unconfined
+    healthcheck:
+      # The image's built-in check only confirms the config loads; it stays
+      # green while the FUSE mount is still missing. Assert the mount too,
+      # since every consumer reads media through it.
+      test:
+        - CMD-SHELL
+        - /usr/bin/healthcheck --config /app && grep -q " ${DECYPHARR_MOUNT_PATH:-/mnt/decypharr} fuse" /proc/self/mounts
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s

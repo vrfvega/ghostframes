@@ -14,6 +14,9 @@ services:
       - ${TV_PATH}:/tv
       - /mnt:/mnt:rslave
       - /etc/localtime:/etc/localtime:ro
+    depends_on:
+      decypharr:
+        condition: service_healthy
     environment:
       - TZ=${TZ}
       - PUID=${PUID}
