@@ -12,9 +12,9 @@ services:
       - frontend
       - backend
     ports:
-      - "${LAN_IP:-192.168.1.239}:80:80"
-      - "${LAN_IP:-192.168.1.239}:443:443"
-      - "100.68.222.42:443:443"
+      - "${LAN_IP}:80:80"
+      - "${LAN_IP}:443:443"
+      - "${TAILSCALE_IP}:443:443"
     volumes:
       - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ../app-data/caddy/data:/data
@@ -25,3 +25,6 @@ services:
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS_REGION=${AWS_REGION}
+      - TRUSTED_TAILSCALE_CIDR=${TRUSTED_TAILSCALE_CIDR}
+      - TRUSTED_LAN_CIDR=${TRUSTED_LAN_CIDR}
+      - TRUSTED_DOCKER_CIDR=${TRUSTED_DOCKER_CIDR}

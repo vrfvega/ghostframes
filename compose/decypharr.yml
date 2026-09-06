@@ -6,7 +6,7 @@ services:
     networks:
       - backend
     ports:
-      - "${LAN_IP:-192.168.1.239}:8282:8282"
+      - "${LAN_IP}:8282:8282"
     volumes:
       - ../app-data/decypharr:/app
       - ../downloads:/data/downloads

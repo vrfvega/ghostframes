@@ -50,7 +50,7 @@
  wizarr-admin.{$DOMAIN}
 
 	handle @internal {
-		@external not remote_ip 100.64.0.0/10 192.168.1.0/24 172.18.0.1/32
+		@external not remote_ip {$TRUSTED_TAILSCALE_CIDR} {$TRUSTED_LAN_CIDR} {$TRUSTED_DOCKER_CIDR}
 		respond @external 403
 
 		@decypharr host decypharr.{$DOMAIN}
