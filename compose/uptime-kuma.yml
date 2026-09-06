@@ -6,7 +6,7 @@ services:
     security_opt:
       - no-new-privileges:true
     networks:
-      - t3_proxy
+      - frontend
     environment:
       - LOG_LEVEL=debug
       - TZ=${TZ}

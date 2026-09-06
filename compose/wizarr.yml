@@ -6,7 +6,7 @@ services:
     security_opt:
       - no-new-privileges:true
     networks:
-      - t3_proxy
+      - frontend
     volumes:
       - ../app-data/wizarr/database:/data/database
       - ../app-data/wizarr/wizard_steps:/data/wizard_steps

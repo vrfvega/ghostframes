@@ -6,7 +6,7 @@ services:
     security_opt:
       - no-new-privileges:true
     networks:
-      - t3_proxy
+      - frontend
     ports:
       - "${LAN_IP:-192.168.1.239}:32400:32400"
       - "${LAN_IP:-192.168.1.239}:1900:1900/udp"

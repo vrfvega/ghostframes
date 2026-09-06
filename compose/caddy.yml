@@ -9,7 +9,8 @@ services:
     security_opt:
       - no-new-privileges:true
     networks:
-      - t3_proxy
+      - frontend
+      - backend
     ports:
       - "${LAN_IP:-192.168.1.239}:80:80"
       - "${LAN_IP:-192.168.1.239}:443:443"

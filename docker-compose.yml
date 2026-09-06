@@ -1,6 +1,9 @@
 networks:
-  t3_proxy:
-    name: t3_proxy
+  frontend:
+    name: frontend
+    driver: bridge
+  backend:
+    name: backend
     driver: bridge
 
 include:

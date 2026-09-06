@@ -9,7 +9,7 @@ services:
     security_opt:
       - no-new-privileges:true
     networks:
-      - t3_proxy
+      - backend
     tty: true
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}

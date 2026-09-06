@@ -39,6 +39,8 @@ The acquisition path is:
 
 No video data is copied into `/mnt/streaming`; it contains directory structures and symlinks. The legacy library under `/mnt/media` remains a physical archive.
 
+Docker communication is split across two bridge networks. `frontend` contains Caddy and client-facing services, while `backend` contains the media automation stack and internal dependencies such as PostgreSQL, Zilean, Byparr, and Recyclarr. Only Caddy and Seerr bridge both networks: Caddy proxies internal services without exposing them to frontend peers, and Seerr connects public requests to Plex and the Arr applications.
+
 ## Storage Layout
 
 | Host path | Purpose | Filesystem |
