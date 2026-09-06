@@ -1,6 +1,6 @@
 services:
   wizarr:
-    image: ghcr.io/wizarrrr/wizarr
+    image: ghcr.io/wizarrrr/wizarr:0.11.26@sha256:606f9b88b0303daae11f595e424756b588d9365021c53dcb4d1369f2efc0543c
     container_name: wizarr
     restart: unless-stopped
     security_opt:
