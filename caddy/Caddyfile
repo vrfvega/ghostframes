@@ -45,6 +45,7 @@
  prowlarr.{$DOMAIN} \
  radarr.{$DOMAIN} \
  sonarr.{$DOMAIN} \
+ tautulli.{$DOMAIN} \
  uptime.{$DOMAIN} \
  wizarr.{$DOMAIN} \
  wizarr-admin.{$DOMAIN}
@@ -64,6 +65,9 @@
 
 		@sonarr host sonarr.{$DOMAIN}
 		reverse_proxy @sonarr sonarr:8989
+
+		@tautulli host tautulli.{$DOMAIN}
+		reverse_proxy @tautulli tautulli:8181
 
 		@uptime host uptime.{$DOMAIN}
 		reverse_proxy @uptime uptime-kuma:3001

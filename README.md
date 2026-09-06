@@ -80,6 +80,7 @@ Uptime Kuma monitors the public Plex and Seerr endpoints. Internal media automat
 - **Caddy** terminates TLS, obtains a wildcard certificate through Route 53 DNS-01, and routes service domains from the static `caddy/Caddyfile`.
 - **PostgreSQL** stores Zilean data.
 - **Uptime Kuma** monitors client-facing availability.
+- **Tautulli** records Plex playback history and drives archive curation decisions.
 
 ## Access
 
@@ -91,6 +92,7 @@ Public user services:
 Administrative services are restricted by Caddy to the local LAN and Tailscale address ranges, set through `TRUSTED_LAN_CIDR` and `TRUSTED_TAILSCALE_CIDR`. The Docker bridge networks are deliberately not trusted: containers reach each other by service name rather than through Caddy, so trusting a bridge would only give a compromised frontend service unauthenticated access to the Arr administration UIs. Decypharr is available at:
 
 - `https://decypharr.${DOMAIN}`
+- `https://tautulli.${DOMAIN}`
 - `http://${LAN_IP}:8282` as a direct LAN fallback
 
 Do not expose Arr applications, Prowlarr, Decypharr, Wizarr administration, or Uptime Kuma directly to the public internet. Caddy has no public administration endpoint and does not mount the Docker socket.
@@ -131,6 +133,15 @@ rsync -aL --partial --append-verify --info=progress2 \
 ```
 
 For regular automated archival, use separate archival Sonarr or Radarr instances rooted under `/mnt/media` with a download client that writes complete local files. Keep the normal instances streaming-only.
+
+### Archive Curation
+
+The goal for `/mnt/media` is to shrink it to a small curated set worth owning outright, which will later move to S3-compatible storage. Two independent signals drive that decision, and Tautulli only supplies one of them:
+
+- **Is it watched?** Tautulli's play history answers this. Its History view records the file path of each play, so a title that exists both physically and as a stream shows which copy actually served. Useful reports live under Tautulli's Recently Added / Most Popular sections; for deletion candidates, sort library media by `Last Played` and treat anything never played, or not played in years, as a candidate.
+- **Is it replaceable?** Tautulli cannot answer this. A physical copy is only safe to delete if the title is reliably available from the debrid providers, which is a Decypharr/Prowlarr availability question. Titles that are rare, region-locked, or exist only as a specific edition or transfer are the ones worth keeping regardless of play count.
+
+Delete only where both hold: not meaningfully watched from the physical copy, and reliably re-obtainable. Because Plex merges both roots into one library item, removing a physical file leaves the library entry intact as long as the streaming copy remains.
 
 ## Operations
 

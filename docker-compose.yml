@@ -21,6 +21,7 @@ include:
   - ./compose/radarr.yml
   - ./compose/sonarr.yml
   - ./compose/byparr.yml
+  - ./compose/tautulli.yml
   - ./compose/uptime-kuma.yml
   - ./compose/postgres.yml
   - ./compose/zilean.yml
