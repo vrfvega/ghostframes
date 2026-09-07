@@ -18,8 +18,8 @@ include:
 
   # --- Private Services (VPN Required) ---
   - ./compose/prowlarr.yml
-  - ./compose/radarr.yml
-  - ./compose/sonarr.yml
+  - ./compose/radarr-stream.yml
+  - ./compose/sonarr-stream.yml
   - ./compose/byparr.yml
   - ./compose/tautulli.yml
   - ./compose/uptime-kuma.yml

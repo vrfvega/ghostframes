@@ -11,7 +11,14 @@
 		}
 	}
 
-	@seerr host seerr.{$DOMAIN} overseerr.{$DOMAIN}
+	# Overseerr was renamed to Seerr; the old public hostname redirects so
+	# existing user bookmarks and old notification links keep working.
+	@seerr_legacy host overseerr.{$DOMAIN}
+	handle @seerr_legacy {
+		redir https://seerr.{$DOMAIN}{uri} permanent
+	}
+
+	@seerr host seerr.{$DOMAIN}
 	handle @seerr {
 		reverse_proxy seerr:5055
 	}
@@ -44,9 +51,11 @@
  decypharr.{$DOMAIN} \
  prowlarr.{$DOMAIN} \
  radarr.{$DOMAIN} \
+ radarr-stream.{$DOMAIN} \
  radarr-archive.{$DOMAIN} \
  rdtclient.{$DOMAIN} \
  sonarr.{$DOMAIN} \
+ sonarr-stream.{$DOMAIN} \
  sonarr-archive.{$DOMAIN} \
  tautulli.{$DOMAIN} \
  uptime.{$DOMAIN} \
@@ -63,8 +72,13 @@
 		@prowlarr host prowlarr.{$DOMAIN}
 		reverse_proxy @prowlarr prowlarr:9696
 
-		@radarr host radarr.{$DOMAIN}
-		reverse_proxy @radarr radarr:7878
+		# radarr/sonarr were renamed to radarr-stream/sonarr-stream; the old
+		# hostnames redirect so existing bookmarks land on the new name.
+		@radarr_legacy host radarr.{$DOMAIN}
+		redir @radarr_legacy https://radarr-stream.{$DOMAIN}{uri} permanent
+
+		@radarr host radarr-stream.{$DOMAIN}
+		reverse_proxy @radarr radarr-stream:7878
 
 		@radarr_archive host radarr-archive.{$DOMAIN}
 		reverse_proxy @radarr_archive radarr-archive:7878
@@ -72,8 +86,11 @@
 		@rdtclient host rdtclient.{$DOMAIN}
 		reverse_proxy @rdtclient rdtclient:6500
 
-		@sonarr host sonarr.{$DOMAIN}
-		reverse_proxy @sonarr sonarr:8989
+		@sonarr_legacy host sonarr.{$DOMAIN}
+		redir @sonarr_legacy https://sonarr-stream.{$DOMAIN}{uri} permanent
+
+		@sonarr host sonarr-stream.{$DOMAIN}
+		reverse_proxy @sonarr sonarr-stream:8989
 
 		@sonarr_archive host sonarr-archive.{$DOMAIN}
 		reverse_proxy @sonarr_archive sonarr-archive:8989
