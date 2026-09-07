@@ -23,6 +23,27 @@ sonarr:
         - trash_id: 85fae4a2294965b75710ef2989c850eb # Streaming Services HD/UHD
         - trash_id: 59c3af66780d08332fdc64e68297098f # Unwanted Formats
 
+  # Archival TV. Downloads complete files through rdtclient rather than
+  # streaming, so it targets 2160p where the streaming instance targets 1080p.
+  tv-archive:
+    base_url: !secret sonarr_archive_url
+    api_key: !secret sonarr_archive_api_key
+    quality_definition:
+      type: series
+    quality_profiles:
+      - trash_id: 76a5053bdb2d1e4a8f16a69a37d46c12 # Remux + WEB 2160p
+        reset_unmatched_scores:
+          enabled: true
+      - trash_id: 20e0fc959f1f1704bed501f23bdae76f # Anime Remux-1080p
+        reset_unmatched_scores:
+          enabled: true
+    custom_format_groups:
+      add:
+        - trash_id: e3f37512790f00d0e89e54fe5e790d1c # Golden Rule UHD
+        - trash_id: 74aff4168620ed49dcc67e92b2c2a5b4 # Language Profiles
+        - trash_id: 85fae4a2294965b75710ef2989c850eb # Streaming Services HD/UHD
+        - trash_id: 59c3af66780d08332fdc64e68297098f # Unwanted Formats
+
 radarr:
   movies:
     base_url: !secret radarr_url
@@ -40,4 +61,19 @@ radarr:
       add:
         - trash_id: ff204bbcecdd487d1cefcefdbf0c278d # Golden Rule UHD
         - trash_id: f8bf8eab4617f12dfdbd16303d8da245 # Golden Rule HD
+        - trash_id: a3ac6af01d78e4f21fcb75f601ac96df # Unwanted Formats
+
+  # Archival movies. See the tv-archive note above.
+  movies-archive:
+    base_url: !secret radarr_archive_url
+    api_key: !secret radarr_archive_api_key
+    quality_definition:
+      type: movie
+    quality_profiles:
+      - trash_id: fd161a61e3ab826d3a22d53f935696dd # Remux + WEB 2160p
+        reset_unmatched_scores:
+          enabled: true
+    custom_format_groups:
+      add:
+        - trash_id: ff204bbcecdd487d1cefcefdbf0c278d # Golden Rule UHD
         - trash_id: a3ac6af01d78e4f21fcb75f601ac96df # Unwanted Formats

@@ -1,0 +1,28 @@
+services:
+  radarr-archive:
+    image: lscr.io/linuxserver/radarr:6.3.0.10514-ls314@sha256:119aaa4a4f7349bcd2a136c5373a0d7925b5479915c7dfe0c0ad352db2a6d438
+    container_name: radarr-archive
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ../app-data/radarr-archive/config:/config
+      # One mount for downloads and library so imports hardlink instead of
+      # copying. The path must match rdtclient's view of /data/downloads.
+      - ${ARCHIVE_ROOT}:/data
+    depends_on:
+      rdtclient:
+        condition: service_healthy
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:7878/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

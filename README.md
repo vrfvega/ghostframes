@@ -28,6 +28,26 @@ Ghostframes is a self-hosted Plex media stack built around debrid-backed streami
                     /mnt/streaming/TV, Anime, and Movies
 ```
 
+A second, parallel acquisition path exists for content worth keeping. It runs
+its own Radarr and Sonarr instances against RDT Client, which downloads
+complete files onto the 15 TB `tank` volume instead of symlinking a stream:
+
+```text
+ Plex requests ----------> Seerr --+--> Sonarr / Radarr (streaming, default)
+                                   |
+                                   +--> Sonarr / Radarr archive ("4K server")
+                                             |
+                                             v
+                                         Prowlarr
+                                             |
+                                             v
+                                        RDT Client
+                                             |
+                                       complete files
+                                             |
+                       /mnt/tank/media/TV, Anime, and Movies
+```
+
 The acquisition path is:
 
 1. A user requests a title in Seerr, or an administrator adds it directly to Sonarr or Radarr.
@@ -52,6 +72,12 @@ Docker communication is split across two bridge networks. `frontend` contains Ca
 | `/mnt/streaming/Anime` | Sonarr-managed anime symlinks | ext4 |
 | `/mnt/streaming/Movies` | Radarr-managed movie symlinks | ext4 |
 | `/mnt/decypharr` | Decypharr FUSE mount | virtual |
+| `/mnt/tank/media` | Archival library, real files | virtiofs, 15 TB |
+| `/mnt/tank/downloads` | RDT Client download directory | virtiofs, 15 TB |
+
+`ARCHIVE_ROOT` (`/mnt/tank`) is mounted whole as `/data` in RDT Client and both
+archival Arr containers, so downloads at `/data/downloads` and libraries under
+`/data/media` share one filesystem and imports hardlink rather than copy.
 
 The streaming roots must remain on a filesystem that supports symbolic links. Plex has both physical and streaming paths attached to each corresponding library. Automatic trash emptying is disabled so a temporary VFS outage does not remove library entries.
 
@@ -73,7 +99,14 @@ Uptime Kuma monitors the public Plex and Seerr endpoints. Internal media automat
 - **Decypharr** connects the Arr applications to debrid providers and maintains the shared FUSE mount.
 - **Zilean** supplies debrid-oriented search results backed by PostgreSQL.
 - **Byparr** is available for indexers requiring anti-bot handling.
-- **Recyclarr** syncs official TRaSH quality profiles and custom formats to the Arr applications each Sunday.
+- **Radarr Archive** and **Sonarr Archive** are second instances rooted under `/mnt/tank/media`. They are the long-term download path: real files, no dependency on a debrid provider staying cached.
+- **RDT Client** is the download client for those two instances. It writes complete local files, where Decypharr only exposes remote ones.
+- **Recyclarr** syncs official TRaSH quality profiles and custom formats to all four Arr instances each Sunday.
+
+The streaming instances stay streaming-only and the archival instances stay
+download-only; neither shares a download client with the other. Seerr exposes
+the pair through its "4K server" slots, so a requester chooses between an
+immediately available but replaceable stream and a permanent local copy.
 
 ### Infrastructure
 
@@ -93,6 +126,7 @@ Administrative services are restricted by Caddy to the local LAN and Tailscale a
 
 - `https://decypharr.${DOMAIN}`
 - `https://tautulli.${DOMAIN}`
+- `https://radarr-archive.${DOMAIN}`, `https://sonarr-archive.${DOMAIN}`, and `https://rdtclient.${DOMAIN}`
 - `http://${LAN_IP}:8282` as a direct LAN fallback
 
 Do not expose Arr applications, Prowlarr, Decypharr, Wizarr administration, or Uptime Kuma directly to the public internet. Caddy has no public administration endpoint and does not mount the Docker socket.
@@ -132,7 +166,7 @@ rsync -aL --partial --append-verify --info=progress2 \
   "/mnt/media/TV/Show/Season 01/"
 ```
 
-For regular automated archival, use separate archival Sonarr or Radarr instances rooted under `/mnt/media` with a download client that writes complete local files. Keep the normal instances streaming-only.
+For regular automated archival, request the title against the archival instances instead. They are rooted under `/mnt/tank/media` and download through RDT Client, so the result is a complete local file rather than a symlink.
 
 ### Archive Curation
 
@@ -176,7 +210,7 @@ docker compose run --rm recyclarr sync --preview
 docker compose run --rm recyclarr sync
 ```
 
-Recyclarr manages `WEB-1080p`, `[Anime] Remux-1080p`, and `Remux + WEB 1080p` in Sonarr. Radarr has `Remux + WEB 2160p` and the optional `Remux + WEB 1080p`. Assign the matching profile to each series or movie in its Arr application. Do not enable Profilarr synchronization against these instances because competing managers can overwrite profile scores.
+Recyclarr manages `WEB-1080p`, `[Anime] Remux-1080p`, and `Remux + WEB 1080p` in the streaming Sonarr; the streaming Radarr has `Remux + WEB 2160p` and the optional `Remux + WEB 1080p`. The archival instances target `Remux + WEB 2160p` only, plus `[Anime] Remux-1080p` in Sonarr, since disk is the constraint there rather than debrid bandwidth. Assign the matching profile to each series or movie in its Arr application. Do not enable Profilarr synchronization against these instances because competing managers can overwrite profile scores.
 
 Configuration and databases live under `app-data/`, while service definitions are split across `compose/`. The root `.env` contains deployment-specific values and secrets and must not be committed or shared.
 
@@ -184,7 +218,11 @@ Before editing an Arr SQLite database directly, create a consistent backup and s
 
 ## Recovery Data
 
-Application data from retired RDT Client and SFTPGo deployments is intentionally retained under `app-data/` for rollback. Neither service is part of the active Compose stack.
+Application data from the retired SFTPGo deployment is intentionally retained under `app-data/` for rollback. It is not part of the active Compose stack.
+
+RDT Client reuses `app-data/rdtclient/db` from its earlier deployment, so its
+settings, debrid credentials, and torrent history carry over. Confirm its
+download path is `/data/downloads` before enabling it as a download client.
 
 ## Future Improvements
 

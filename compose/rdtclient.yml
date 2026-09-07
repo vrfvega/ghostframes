@@ -1,0 +1,25 @@
+services:
+  rdtclient:
+    # v2.0.142. Unlike Decypharr, this client writes complete local files; it
+    # is the download path for the archival Arr instances only.
+    image: rogerfar/rdtclient@sha256:647db1c0040b1b28bb0e874fd2b58e315c52004c0c27d24e0e0b9be7f6d92469
+    container_name: rdtclient
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ../app-data/rdtclient/db:/data/db
+      - ${ARCHIVE_ROOT}/downloads:/data/downloads
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:6500/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

@@ -44,7 +44,10 @@
  decypharr.{$DOMAIN} \
  prowlarr.{$DOMAIN} \
  radarr.{$DOMAIN} \
+ radarr-archive.{$DOMAIN} \
+ rdtclient.{$DOMAIN} \
  sonarr.{$DOMAIN} \
+ sonarr-archive.{$DOMAIN} \
  tautulli.{$DOMAIN} \
  uptime.{$DOMAIN} \
  wizarr.{$DOMAIN} \
@@ -63,8 +66,17 @@
 		@radarr host radarr.{$DOMAIN}
 		reverse_proxy @radarr radarr:7878
 
+		@radarr_archive host radarr-archive.{$DOMAIN}
+		reverse_proxy @radarr_archive radarr-archive:7878
+
+		@rdtclient host rdtclient.{$DOMAIN}
+		reverse_proxy @rdtclient rdtclient:6500
+
 		@sonarr host sonarr.{$DOMAIN}
 		reverse_proxy @sonarr sonarr:8989
+
+		@sonarr_archive host sonarr-archive.{$DOMAIN}
+		reverse_proxy @sonarr_archive sonarr-archive:8989
 
 		@tautulli host tautulli.{$DOMAIN}
 		reverse_proxy @tautulli tautulli:8181
