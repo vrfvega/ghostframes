@@ -31,3 +31,6 @@ include:
   - ./compose/rdtclient.yml
   - ./compose/radarr-archive.yml
   - ./compose/sonarr-archive.yml
+
+  # --- Maintenance ---
+  - ./compose/janitor.yml

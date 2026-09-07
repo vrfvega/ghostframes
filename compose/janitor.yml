@@ -1,0 +1,39 @@
+services:
+  janitor:
+    # Reconciles library symlinks whose debrid target was evicted. Needs both
+    # networks: the Arrs and Seerr live on backend, Plex on frontend.
+    image: python:3.12-alpine
+    container_name: janitor
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - frontend
+      - backend
+    entrypoint: ["/bin/sh", "/app/janitor-entrypoint.sh"]
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ../scripts/prune_dangling.py:/app/prune_dangling.py:ro
+      - ../scripts/janitor-entrypoint.sh:/app/janitor-entrypoint.sh:ro
+      # rw: it deletes symlinks under the streaming roots
+      - /mnt:/mnt:rslave
+    environment:
+      - TZ=${TZ}
+      - CRON_SCHEDULE=${JANITOR_CRON:-0 5 * * *}
+      - RUN_ON_START=${JANITOR_RUN_ON_START:-false}
+      - DRY_RUN=${JANITOR_DRY_RUN:-false}
+      - STREAMING_ROOTS=/mnt/streaming/Movies,/mnt/streaming/TV,/mnt/streaming/Anime
+      - DECYPHARR_MOUNT=${DECYPHARR_MOUNT_PATH:-/mnt/decypharr}
+      - MAX_DELETE=${JANITOR_MAX_DELETE:-75}
+      - MAX_DELETE_PCT=${JANITOR_MAX_DELETE_PCT:-40}
+      - RADARR_URL=http://radarr-stream:7878
+      - RADARR_API_KEY=${RADARR_API_KEY}
+      - SONARR_URL=http://sonarr-stream:8989
+      - SONARR_API_KEY=${SONARR_API_KEY}
+      - PLEX_URL=http://plex:32400
+      - PLEX_TOKEN=${PLEX_TOKEN}
+      - SEERR_URL=http://seerr:5055
+      - SEERR_API_KEY=${SEERR_API_KEY}
+    depends_on:
+      decypharr:
+        condition: service_healthy
