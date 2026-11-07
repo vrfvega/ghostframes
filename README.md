@@ -65,19 +65,16 @@ Docker communication is split across two bridge networks. `frontend` contains Ca
 
 | Host path | Purpose | Filesystem |
 | --- | --- | --- |
-| `/mnt/media/TV` | Legacy physical TV archive | exFAT |
-| `/mnt/media/Anime` | Legacy physical anime archive | exFAT |
-| `/mnt/media/Movies` | Legacy physical movie archive | exFAT |
 | `/mnt/streaming/TV` | Sonarr-managed TV symlinks | ext4 |
 | `/mnt/streaming/Anime` | Sonarr-managed anime symlinks | ext4 |
 | `/mnt/streaming/Movies` | Radarr-managed movie symlinks | ext4 |
 | `/mnt/decypharr` | Decypharr FUSE mount | virtual |
-| `/mnt/tank/media` | Archival library, real files | virtiofs, 15 TB |
-| `/mnt/tank/downloads` | RDT Client download directory | virtiofs, 15 TB |
+| `/mnt/tank/media` | Archival library and downloads (NFS `Media` dataset) | NFS |
 
-`ARCHIVE_ROOT` (`/mnt/tank`) is mounted whole as `/data` in RDT Client and both
-archival Arr containers, so downloads at `/data/downloads` and libraries under
-`/data/media` share one filesystem and imports hardlink rather than copy.
+`ARCHIVE_ROOT` (`/mnt/tank`) is mounted whole as `/data` in both archival Arr
+containers. RDT Client mounts `/mnt/tank/media/Downloads` at the same path,
+`/data/media/Downloads`, so downloads and libraries sit in one ZFS dataset and
+imports hardlink rather than copy.
 
 The streaming roots must remain on a filesystem that supports symbolic links. Plex has both physical and streaming paths attached to each corresponding library. Automatic trash emptying is disabled so a temporary VFS outage does not remove library entries.
 
@@ -222,7 +219,7 @@ Application data from the retired SFTPGo deployment is intentionally retained un
 
 RDT Client reuses `app-data/rdtclient/db` from its earlier deployment, so its
 settings, debrid credentials, and torrent history carry over. Confirm its
-download path is `/data/downloads` before enabling it as a download client.
+download path is `/data/media/Downloads` before enabling it as a download client.
 
 ## Future Improvements
 

@@ -10,8 +10,6 @@ services:
     volumes:
       - ../app-data/sonarr-stream/config:/config
       - ../downloads:/data/downloads
-      - ${ANIME_PATH}:/anime
-      - ${TV_PATH}:/tv
       - /mnt:/mnt:rslave
       - /etc/localtime:/etc/localtime:ro
     depends_on:

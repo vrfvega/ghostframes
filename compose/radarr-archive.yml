@@ -11,7 +11,8 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - ../app-data/radarr-archive/config:/config
       # One mount for downloads and library so imports hardlink instead of
-      # copying. The path must match rdtclient's view of /data/downloads.
+      # copying. Downloads go to /data/media/Downloads, the same path
+      # rdtclient writes to.
       - ${ARCHIVE_ROOT}:/data
     depends_on:
       rdtclient:

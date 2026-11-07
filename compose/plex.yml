@@ -29,7 +29,6 @@ services:
       - /dev/dri:/dev/dri
     volumes:
       - ../app-data/plex/config:/config
-      - /mnt/media:/data
       - /mnt:/mnt:rslave
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:32400/identity"]
